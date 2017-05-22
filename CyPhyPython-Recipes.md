@@ -1,3 +1,13 @@
+# Processing Models
+## Calling the Elaborator from Python
+    def elaborate(focusObject):
+        import win32com.client.dynamic
+        elaborate = win32com.client.dynamic.Dispatch("MGA.Interpreter.CyPhyElaborateCS")
+        succeeded = elaborate.RunInTransaction(focusObject.convert_udm2gme().Project, focusObject.convert_udm2gme(), win32com.client.dynamic.Dispatch("Mga.MgaFCOs"), 128)
+        if not succeeded:
+            log("Warning: elaborator failed")
+
+# Creating Models
 ## Mapping CyPhy classes to Python classes
     CyPhy = udm.map_uml_names(focusObject.type.parent)
 
