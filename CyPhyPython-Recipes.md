@@ -26,3 +26,39 @@ where `CyPhy.Component` is the type of the object you want to create, and `paren
 where `CyPhy.ValueFlow` is the type of the connection you want to create, and `parent` is the connection's parent object.
 
 `(src,dst)ValueFlow` should match the role name of the connection's end point.  This should probably match the connection type name; you can verify in `CyPhyML_udm.xml`.
+
+# Reading models
+## Determining if an object is an association (connection)
+    def is_object_association(o):
+        if o.type.association:
+            return True
+        else:
+            return False
+
+## Determining objects at each end of an association
+    def get_association_ends(o):
+        src_obj = getattr(o, o.type.association.children()[0].name)
+        dst_obj = getattr(o, o.type.association.children()[1].name)
+
+        return (src_obj, dst_obj)
+
+## Enumerating object attributes
+    def list_object_attributes(o):
+        def list_class_attributes(class_):
+            attributes_set = set()
+            attributes = class_.children(child_type=Uml.Attribute)
+            if attributes:
+                for attribute in attributes:
+                    attributes_set.add(attribute.name)
+
+            if class_.baseTypes:
+                for base_type in class_.baseTypes:
+                    attributes_set |= list_class_attributes(base_type)
+
+            return attributes_set
+
+        attribute_values = {}
+
+        for attribute_name in list_class_attributes(o.type):
+            attribute_values[attribute_name] = o.attr(str(attribute_name))
+        return attribute_values
